@@ -15,6 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install system deps (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl-dev libgl1-mesa-dev \
+            libgl1-mesa-dri libx11-dev
+
       - name: Configure (CMake)
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
@@ -33,13 +40,11 @@ jobs:
       - name: Headless render benchmark (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libegl-dev libgl1-mesa-dev \
-            libgl1-mesa-dri libx11-dev
           mkdir -p out_frames
           ./build/shadow_demo --headless --frames 180 \
             --size 1024x576 --out out_frames | tee benchmark.log
           grep -E "SHADOW_SUMMARY|built .*chunks" benchmark.log
+          test -s out_frames/frame_last.ppm
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
