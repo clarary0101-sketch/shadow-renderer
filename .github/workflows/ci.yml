@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (CMake)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release -j
+
+      - name: Run mesher tests
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ./build/Release/test_mesher.exe
+          else
+            ./build/test_mesher
+          fi
+        shell: bash
+
+      - name: Headless render benchmark (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p out_frames
+          ./build/shadow_demo --headless --frames 180 \
+            --size 1024x576 --out out_frames | tee benchmark.log
+          grep -E "SHADOW_SUMMARY|built .*chunks" benchmark.log
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-renderer-${{ matrix.os }}
+          path: |
+            out_frames/
+            build/shadow_demo
+            build/Release/shadow_demo.exe
+          if-no-files-found: warn

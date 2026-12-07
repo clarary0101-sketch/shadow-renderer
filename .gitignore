@@ -1,0 +1,9 @@
+build/
+build-*/
+out_frames/
+*.ppm
+*.png
+*.o
+*.obj
+.cache/
+compile_commands.json
