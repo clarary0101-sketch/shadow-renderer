@@ -33,6 +33,7 @@ if(WIN32)
         src/demo/main.cpp
         src/host/win32_host.cpp
     )
+    target_link_libraries(shadow_demo PRIVATE user32 gdi32 opengl32)
 else()
     add_executable(shadow_demo
         src/demo/main.cpp
