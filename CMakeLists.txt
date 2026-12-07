@@ -27,13 +27,15 @@ else()
     target_compile_options(shadow_core PRIVATE -Wall -Wextra -O2)
 endif()
 
-# ---- demo executable ----
+# ---- demo executable (not on macOS: no EGL/WGL dev there) ----
 if(WIN32)
     add_executable(shadow_demo
         src/demo/main.cpp
         src/host/win32_host.cpp
     )
     target_link_libraries(shadow_demo PRIVATE user32 gdi32 opengl32)
+elseif(APPLE)
+    message(STATUS "macOS: building core + tests only (no EGL host available)")
 else()
     add_executable(shadow_demo
         src/demo/main.cpp
@@ -41,7 +43,9 @@ else()
     )
     target_link_libraries(shadow_demo PRIVATE EGL X11)
 endif()
-target_link_libraries(shadow_demo PRIVATE shadow_core)
+if(TARGET shadow_demo)
+    target_link_libraries(shadow_demo PRIVATE shadow_core)
+endif()
 
 # ---- tests ----
 add_executable(test_mesher src/tests/test_mesher.cpp)

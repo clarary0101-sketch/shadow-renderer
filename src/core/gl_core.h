@@ -4,6 +4,13 @@
 
 #pragma once
 
+#ifdef _WIN32
+// Keep windows.h min/max macros from breaking std::min/std::max.
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#endif
+
 #include <GL/glcorearb.h>
 #include <KHR/khrplatform.h>
 
